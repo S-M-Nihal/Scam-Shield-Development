@@ -1,11 +1,108 @@
 [
   {
+    "id": "RULE_APK_MALWARE_INSTALL",
+    "category": "apk_malware",
+    "severity": "critical",
+    "weight": 0.96,
+    "patterns": [
+      "\\.apk\\b",
+      "(install|download|open).*(apk|package file)",
+      "(wedding|shaadi|pelli|invitation|invite|challan|e-challan|pm.?kisan).*(apk|download)",
+      "apk file (install|download|cheyandi|karein)",
+      "(పెళ్లి|చలాన్|ఆహ్వాన|డౌన్‌లోడ్).*(apk|ఫైల్ ఇన్‌స్టాల్)",
+      "(शादी|चालान|आमंत्रण|फाइल).*(apk|डाउनलोड|इंस्टॉल)"
+    ],
+    "reasonKey": "reasons.link_apk_download"
+  },
+  {
+    "id": "RULE_DIGITAL_ARREST_POLICE_CUSTOMS",
+    "category": "digital_arrest",
+    "severity": "critical",
+    "weight": 0.96,
+    "patterns": [
+      "digital arrest",
+      "(cbi|ncb|nia|ed|customs|cyber crime branch|police).*(officer|investigation|inquiry|warrant)",
+      "illegal parcel.*(customs|seized|narcotics|drugs|passports)",
+      "(mumbai|delhi|bangalore|hyderabad) (police|customs|cyber)",
+      "arrest warrant.*issued",
+      "stay on (skype|video call|whatsapp call|zoom)",
+      "isolated in (a )?room",
+      "money laundering.*(case|fir)",
+      "transfer.*(safe|rbi|verification) account",
+      "court hearing online",
+      "(డిజిటల్ అరెస్ట్|మనీ లాండరింగ్|వీడియో కాల్‌లో ఉండండి|సేఫ్ అకౌంట్)",
+      "(डिजिटल अरेस्ट|मनी लॉन्ड्रिंग|वीडियो कॉल पर रहें|सत्यापन के लिए.*भेजें)"
+    ],
+    "reasonKey": "reasons.digital_arrest"
+  },
+  {
+    "id": "RULE_CALL_FORWARDING_TRAP",
+    "category": "call_forwarding",
+    "severity": "critical",
+    "weight": 0.94,
+    "patterns": [
+      "\\*401\\*",
+      "\\*21\\*",
+      "\\*\\*21\\*",
+      "##002#",
+      "dial.*(401|21).*#",
+      "call forwarding.*(enable|activate|code)"
+    ],
+    "reasonKey": "reasons.call_forwarding_trap"
+  },
+  {
+    "id": "RULE_UPI_COLLECT_CASHBACK_FRAUD",
+    "category": "upi_collect",
+    "weight": 0.92,
+    "patterns": [
+      "approve collect request",
+      "enter (upi )?pin to (receive|claim|accept|credit|get)",
+      "scan (qr|code) to (receive|get|claim)",
+      "pin (daalke|enter chesi).*(paise|receive|dabbu)",
+      "(phonepe|gpay|paytm|bhim).*(cashback|refund|reward).*credited",
+      "scratch card worth",
+      "won cashback of (rs|inr)",
+      "accept request to get.*(rs|inr)",
+      "pin enter cheyandi",
+      "(క్యాష్‌బ్యాక్|రిఫండ్).*(పిన్ ఎంటర్|రిక్వెస్ట్ ఓపెన్)",
+      "(कैशबैक|रिफंड).*(पिन डालें|रिक्वेस्ट स्वीकार)"
+    ],
+    "reasonKey": "reasons.upi_collect_fraud"
+  },
+  {
+    "id": "RULE_REMOTE_ACCESS_RAT",
+    "category": "remote_access",
+    "weight": 0.92,
+    "patterns": [
+      "(anydesk|teamviewer|quicksupport|rustdesk|hopto)",
+      "(install|download).*(remote|screen.?share|screen.?mirror)",
+      "9.?digit code.*(anydesk|support|refund)",
+      "(రిఫండ్ కోసం|అంకెల కోడ్ చెప్పండి)",
+      "(रिफंड जारी करने के लिए|अंकों का कोड.*बताएं)"
+    ],
+    "reasonKey": "reasons.remote_access_risk"
+  },
+  {
+    "id": "RULE_INVESTMENT_TRADING_SCAM",
+    "category": "investment_fraud",
+    "weight": 0.9,
+    "patterns": [
+      "(vip|stock|ipo|upper circuit|forex|crypto).*(group|tips|signal)",
+      "guaranteed.*(profit|return|roi).*(%|percent|x)",
+      "(withdrawal|release).*(tax|fee|commission).*(profit|trading|demat)",
+      "sebi.*(group|whatsapp|telegram)",
+      "(స్టాక్ మార్కెట్|గ్యారెంటీ లాభం|విత్‌డ్రా చేయడానికి)",
+      "(स्टॉक टिप्स|गारंटीड.*मुनाफा|निकासी के लिए टैक्स)"
+    ],
+    "reasonKey": "reasons.investment_fraud"
+  },
+  {
     "id": "RULE_RECRUITMENT_REMOTE_JOB_SCAM",
     "category": "job_task",
-    "weight": 0.85,
+    "weight": 0.86,
     "patterns": [
       "(is hiring|hiring remote|urgent hiring).*(analyst|assistant|associate|representative)",
-      "(\\$\\d+|rs\\.?\\s?\\d+)\\s?(/|per)\\s?(hr|hour|day)",
+      "((rs\\.?|inr)\\s?\\d+)\\s?(/|per)\\s?(hr|hour|day)",
       "work \\d+\\s?hours?/day",
       "application.*pre-approved",
       "secure your slot before positions fill up",
@@ -15,19 +112,69 @@
       "daily (income|payout|earning).*(2000|3000|5000|8000|10000)",
       "contact (telegram|whatsapp) agent",
       "prepaid task",
-      "ghar baithe paise kamaye"
+      "ghar baithe paise kamaye",
+      "(యూట్యూబ్ వీడియోలు లైక్|ప్రీపెయిడ్ టాస్క్)",
+      "(वीडियो लाइक कर|प्रीपेड टास्क पूरा करें)"
     ],
     "reasonKey": "reasons.job_task_scam"
+  },
+  {
+    "id": "RULE_AI_VOICE_IMPERSONATION",
+    "category": "ai_impersonation",
+    "weight": 0.84,
+    "patterns": [
+      "(hospital|accident|emergency).*(do not call|don't call|cant talk|can't talk)",
+      "(send|transfer).*(friend|relative|colleague).*(upi|account).*(urgent|tonight)",
+      "phone (is )?(broken|damaged|lost).*(send|pay)",
+      "(హాస్పిటల్ ఎమర్జెన్సీ|కాల్ చేయవద్దు.*పంపండి)",
+      "(अस्पताल|कॉल मत करना.*पैसे भेज)"
+    ],
+    "reasonKey": "reasons.ai_impersonation"
+  },
+  {
+    "id": "RULE_SIM_BLOCK_TRAI",
+    "category": "sim_block",
+    "weight": 0.86,
+    "patterns": [
+      "(trai|dot|telecom).*(disconnect|suspend|block|deactivate).*(sim|number)",
+      "sim.*(blocked|disconnected|suspended).*(24|2) (hours|hr)",
+      "press 1.*(customer care|executive|trai)",
+      "(సిమ్ కార్డు.*బంద్|సిమ్.*బ్లాక్)",
+      "(सिम कार्ड.*बंद कर दिए जाएंगे)"
+    ],
+    "reasonKey": "reasons.sim_block_threat"
+  },
+  {
+    "id": "RULE_COURIER_CUSTOMS_SCAM",
+    "category": "courier_customs",
+    "weight": 0.88,
+    "patterns": [
+      "(fedex|dhl|bluedart|india post|delhivery).*(seized|held|customs|illegal|drugs)",
+      "parcel.*(customs|clearance|fee|fine)",
+      "(పార్శిల్|కస్టమ్స్ సీజ్|డ్రగ్స్ మరియు పాస్‌పోర్ట్)",
+      "(पार्सल|कस्टम|अवैध सामान)"
+    ],
+    "reasonKey": "reasons.courier_customs"
+  },
+  {
+    "id": "RULE_LOAN_APP_HARASSMENT",
+    "category": "loan_app",
+    "weight": 0.84,
+    "patterns": [
+      "instant.*(loan|cash).*(no cibil|without cibil|2 mins|minutes)",
+      "(contacts|gallery) (permission|access).*(loan|approval)"
+    ],
+    "reasonKey": "reasons.loan_app_risk"
   },
   {
     "id": "RULE_IDENTITY_CREDENTIAL_PHISHING",
     "category": "fake_kyc",
     "weight": 0.85,
     "patterns": [
-      "verify your (ssn|aadhaar|pan|identity)",
+      "verify your (aadhaar|aadhar|pan|identity|cvv|mpin)",
       "upload identity documents",
       "upload.*(id|pan|passport|driving license)",
-      "fill.*(ssn|card details|cvv)",
+      "fill.*(card details|cvv|otp)",
       "identity verification link"
     ],
     "reasonKey": "reasons.credential_harvesting"
@@ -41,12 +188,23 @@
       "kbc.*(lucky draw|lottery|manager|rana pratap)",
       "won (1st|first|2nd|second)?\\s?place",
       "subscriber raffle",
-      "claim your.*(prize|reward|gift|\\$|rs|lakhs)",
+      "claim your.*(prize|reward|gift|rs|lakhs)",
       "processing fee.*(to claim|to release)",
       "tax clearance.*before payout",
       "inaam jeeta hai"
     ],
     "reasonKey": "reasons.lottery_prize"
+  },
+  {
+    "id": "RULE_FAKE_SCHEME_SUBSIDY",
+    "category": "fake_scheme",
+    "weight": 0.8,
+    "patterns": [
+      "(pm.?kisan|free laptop|free solar|subsidy|relief fund).*(link|apply|fee|otp)",
+      "government.*(grant|bonus).*(claim|upi)",
+      "(ప్రధానమంత్రి मुफ्त योजना|प्रधानमंत्री मुफ्त योजना|सरकारी योजना.*आधार)"
+    ],
+    "reasonKey": "reasons.fake_scheme"
   },
   {
     "id": "RULE_URGENCY_PANIC_DEADLINE",
@@ -67,7 +225,7 @@
   {
     "id": "RULE_ELEC_DISCONNECT",
     "category": "electricity_disconnection",
-    "weight": 0.85,
+    "weight": 0.86,
     "patterns": [
       "electricity.*(disconnected|cut|suspended)",
       "power.*cut.*(tonight|today|immediately|9:30|10:00)",
@@ -77,14 +235,16 @@
       "vidyut.*(bill|cut|disconnect)",
       "bijli (kat|katne|katenge)",
       "bill update kaledu",
-      "bill update nahi hua"
+      "bill update nahi hua",
+      "(విద్యుత్|కరెంట్).*(కట్ చేయబడుతుంది|బిల్లు చెల్లించనందున)",
+      "(बिजली काट दी जाएगी|बिल बकाया होने के कारण)"
     ],
     "reasonKey": "reasons.electricity_threat"
   },
   {
     "id": "RULE_FAKE_KYC_ACCOUNT_SUSPEND",
     "category": "fake_kyc",
-    "weight": 0.8,
+    "weight": 0.82,
     "patterns": [
       "(sbi|yono|hdfc|icici|axis|pnb|bob|kotak|canara).*(block|suspend|deactivate|expire)",
       "kyc.*(expired|pending|mandatory|incomplete|update)",
@@ -94,58 +254,26 @@
       "khata (band|block|suspend)",
       "kyc update cheyandi",
       "turant kyc karein",
-      "account block avuthundi"
+      "account block avuthundi",
+      "(ఖాతా|అకౌంట్).*(బ్లాక్ చేయబడుతుంది|కేవైసీ అప్‌డేట్)",
+      "(खाता आज बंद हो जाएगा|केवाईसी अपडेट करने के लिए)"
     ],
     "reasonKey": "reasons.fake_kyc"
   },
   {
-    "id": "RULE_UPI_COLLECT_CASHBACK_FRAUD",
-    "category": "upi_collect",
-    "weight": 0.9,
-    "patterns": [
-      "approve collect request",
-      "enter (upi )?pin to (receive|claim|accept|credit|get)",
-      "pin (daalke|enter chesi).*(paise|receive|dabbu)",
-      "(phonepe|gpay|paytm|bhim).*(cashback|refund|reward).*credited",
-      "scratch card worth",
-      "won cashback of rs",
-      "accept request to get.*(rs|inr|₹)",
-      "pin enter cheyandi"
-    ],
-    "reasonKey": "reasons.upi_collect_fraud"
-  },
-  {
-    "id": "RULE_DIGITAL_ARREST_POLICE_CUSTOMS",
-    "category": "digital_arrest",
-    "weight": 0.95,
-    "patterns": [
-      "digital arrest",
-      "(cbi|ncb|nia|ed|customs|cyber crime branch|police).*(officer|investigation|inquiry)",
-      "illegal parcel.*(customs|seized|narcotics|drugs|passports)",
-      "(mumbai|delhi|bangalore) (police|customs)",
-      "arrest warrant.*issued",
-      "stay on (skype|video call|whatsapp call)",
-      "isolated in (a )?room",
-      "money laundering.*(case|fir)",
-      "transfer.*(safe|rbi|verification) account",
-      "court hearing online"
-    ],
-    "reasonKey": "reasons.digital_arrest"
-  },
-  {
     "id": "RULE_SUSPICIOUS_LINK_DOMAINS",
     "category": "suspicious_link",
-    "weight": 0.65,
+    "weight": 0.68,
     "patterns": [
       "bit\\.ly",
       "tinyurl",
       "is\\.gd",
       "cutt\\.ly",
-      "\\.xyz",
-      "\\.top",
-      "\\.site",
-      "\\.apk",
-      "\\.live",
+      "\\.xyz\\b",
+      "\\.top\\b",
+      "\\.site\\b",
+      "\\.live\\b",
+      "\\.click\\b",
       "careers-verify",
       "claim.*pay",
       "reward.*gift"
@@ -155,13 +283,11 @@
   {
     "id": "RULE_GENUINE_SAFETY_DISCLAIMER",
     "category": "genuine_marker",
-    "weight": -0.6,
+    "weight": -0.35,
     "patterns": [
       "do not share (this )?(otp|password|pin)",
       "never share (your )?otp",
       "bank never asks for (your )?(otp|cvv|pin|password)",
-      "call 1930 immediately",
-      "report at cybercrime\\.gov\\.in",
       "if this was not you,? call 1800"
     ],
     "reasonKey": "reasons.genuine_warning"
@@ -169,15 +295,14 @@
   {
     "id": "RULE_GENUINE_OFFICIAL_DOMAINS",
     "category": "genuine_marker",
-    "weight": -0.7,
+    "weight": -0.4,
     "patterns": [
-      "\\.gov\\.in",
-      "\\.nic\\.in",
-      "\\.bank\\.sbi",
-      "\\.hdfcbank\\.com",
-      "\\.icicibank\\.com",
-      "\\.amazon\\.in",
-      "\\.amazon\\.com",
+      "\\.gov\\.in\\b",
+      "\\.nic\\.in\\b",
+      "\\.bank\\.sbi\\b",
+      "\\.hdfcbank\\.com\\b",
+      "\\.icicibank\\.com\\b",
+      "\\.amazon\\.in\\b",
       "cybercrime\\.gov\\.in"
     ],
     "reasonKey": "reasons.genuine_domain"

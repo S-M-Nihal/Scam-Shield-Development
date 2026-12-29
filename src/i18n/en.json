@@ -1,6 +1,6 @@
 {
   "app_title": "Scam Shield",
-  "app_tagline": "Offline, private scam checker for India",
+  "app_tagline": "Offline, private cyber-fraud detector for India",
   "badge_offline": "Offline",
   "badge_sub": "Cyber Fraud Checker",
   "tab_scan": "Scan",
@@ -9,12 +9,15 @@
   "tab_quiz": "Quiz",
   "tab_emergency": "Emergency",
   "tab_history": "History",
-  "one_tap_heading": "One-Tap Test Scams:",
+  "one_tap_heading": "One-Tap Test Scenarios:",
   "sample_elec": "⚡ Electricity Cut",
   "sample_kyc": "🏦 SBI KYC Block",
   "sample_cashback": "💸 UPI Cashback",
   "sample_arrest": "🚨 Digital Arrest",
-  "input_placeholder": "Paste SMS, WhatsApp message, or notice here...",
+  "sample_apk": "📦 Fake APK Invite",
+  "sample_invest": "📈 VIP Stock Group",
+  "sample_safe": "✅ Genuine Bank SMS",
+  "input_placeholder": "Paste SMS, WhatsApp message, call transcript, or notice here...",
   "check_btn": "Check Scam Risk",
   "btn_voice": "Voice",
   "btn_listening": "Listening...",
@@ -33,11 +36,11 @@
   "target_suspicious": "⚠️ Suspicious Target",
   "target_safe": "✅ Verified Structure",
   "target_risk_label": "Risk",
-  "emergency_title": "Already Paid or Shared OTP?",
-  "emergency_sub": "Take these actions immediately to freeze fund transfers and prevent further loss:",
+  "emergency_title": "Already Paid, Installed APK, or Shared OTP?",
+  "emergency_sub": "Take these actions immediately to freeze fund transfers and secure your device:",
   "emergency_1930": "Call National Cybercrime Helpline: 1930",
   "emergency_step1_title": "1. Immediately Call Your Bank & Freeze Cards",
-  "emergency_step1_desc": "Immediately request freezing of Net Banking, UPI IDs, and ATM debit cards.",
+  "emergency_step1_desc": "Request immediate freezing of Net Banking, UPI IDs, and ATM debit cards.",
   "emergency_portal": "Report at cybercrime.gov.in",
   "history_title": "Past Checks (On-Device)",
   "history_sub": "Stored locally in your browser's IndexedDB. Zero external network transfer.",
@@ -49,7 +52,7 @@
   "family_card_alert": "SCAM ALERT",
   "family_card_tag": "Scam Shield India Verified",
   "family_card_rules_head": "Why This Is Dangerous:",
-  "family_card_rule_upi": "Never enter UPI PIN to receive money.",
+  "family_card_rule_upi": "Never enter UPI PIN or scan a QR code to receive money.",
   "family_card_rule_arrest": "Police never conducts 'Digital Arrest' over video call.",
   "family_card_rule_helpline": "In case of loss, call 1930 immediately.",
   "family_card_share_btn": "Share to WhatsApp",
@@ -57,76 +60,119 @@
   "family_card_saving": "Generating...",
   "read_aloud": "Read Aloud",
   "why_this_verdict": "Why this is flagged:",
-  "next_steps": "What you should do in next 5 minutes:",
+  "next_steps": "What you should do in the next 5 minutes:",
   "verdict_safe": "Safe (No Scam Signs)",
-  "verdict_suspicious": "Suspicious",
-  "verdict_scam": "Likely Scam",
+  "verdict_suspicious": "Caution / Verify Sender",
+  "verdict_scam": "High Risk Scam",
+  "verdict_critical": "CRITICAL THREAT (Malware / Arrest Fraud)",
   "risk_score": "Risk Score",
   "reasons": {
-    "electricity_threat": "Threatens electricity power cut at night to create panic.",
-    "fake_kyc": "Urges immediate KYC or PAN update through unauthorized channels.",
-    "upi_collect_fraud": "Requests entering UPI PIN to receive money (You never need a PIN to receive).",
-    "digital_arrest": "Claims police/CBI/customs arrest over video call (Digital Arrest is 100% fake).",
-    "challan_fraud": "Fake traffic challan notification designed to download malicious APK files.",
-    "sim_block_threat": "Threatens imminent SIM or phone line disconnection impersonating TRAI or DoT.",
-    "courier_customs": "Demands fees for a detained parcel or customs clearance.",
-    "job_task_scam": "Offers unrealistic daily income for liking videos or rating maps.",
-    "lottery_prize": "Claims prize money or lottery win requiring upfront clearance fees.",
-    "loan_app_risk": "Promotes unauthorized instant loan apps through direct APK downloads.",
-    "investment_fraud": "Promises guaranteed high returns via private WhatsApp or Telegram channels.",
-    "fake_scheme": "Fake government scheme or free gift offer used for data harvesting.",
+    "electricity_threat": "Threatens electricity or utility disconnection at night to create panic.",
+    "fake_kyc": "Urges immediate KYC, PAN, or Aadhaar update through unauthorized channels.",
+    "upi_collect_fraud": "Requests entering UPI PIN or scanning QR to receive money (You never need a PIN to receive).",
+    "digital_arrest": "Claims police/CBI/ED/customs arrest over video call (Digital Arrest does not exist in law).",
+    "challan_fraud": "Fake traffic challan or wedding invite designed to install a malicious APK file.",
+    "sim_block_threat": "Threatens imminent SIM/number disconnection impersonating TRAI, DoT, or telecom operators.",
+    "courier_customs": "Claims an illegal parcel in your name or demands customs clearance fees.",
+    "job_task_scam": "Offers unrealistic daily income for liking videos, rating maps, or prepaid Telegram tasks.",
+    "lottery_prize": "Claims prize money, KBC win, or free recharge requiring upfront processing fees.",
+    "loan_app_risk": "Promotes unauthorized instant loan apps via direct APK downloads or contact harvesting.",
+    "investment_fraud": "Promises guaranteed high stock/IPO/crypto returns via private WhatsApp or Telegram groups.",
+    "fake_scheme": "Fake government subsidy (PM-KISAN, free laptop/solar) used for data or fee theft.",
+    "ai_impersonation": "Urgent emergency money request from a 'relative/boss' on an unknown number avoiding voice calls.",
+    "call_forwarding_trap": "Tricks you into dialing USSD codes (*401# / *21#) to forward your OTP calls to a fraudster.",
     "urgency_pressure": "Uses extreme artificial urgency or countdown deadlines to force hasty decisions.",
-    "remote_access_risk": "Asks you to install remote access apps (AnyDesk, TeamViewer) to hijack your device.",
-    "suspicious_link": "Contains a suspicious URL, shortener, or dangerous file extension.",
-    "credential_harvesting": "Requests sensitive personal credentials (SSN, Aadhaar, PAN, or identity documents).",
-    "advance_fee": "Demands upfront processing fees or deposits to release prize money.",
+    "remote_access_risk": "Asks you to install screen-sharing apps (AnyDesk, TeamViewer, QuickSupport) to hijack your phone.",
+    "suspicious_link": "Contains a suspicious URL, link shortener, or dangerous executable file extension.",
+    "credential_harvesting": "Requests sensitive banking credentials (Aadhaar, PAN, CVV, PIN, or OTP).",
+    "advance_fee": "Demands upfront taxes, registration, or clearance fees to release funds.",
     "genuine_warning": "Contains official bank safety markers ('Do not share OTP').",
     "genuine_domain": "Points to an authenticated government (.gov.in) or official banking domain.",
     "genuine_txn": "Matches standard banking debited/credited transaction notification formats.",
-    "link_shortener": "Uses a link shortener (e.g., bit.ly) to hide destination website.",
-    "link_ip_address": "Direct IP link used instead of a registered domain.",
-    "link_risky_tld": "Uses a high-risk domain extension (.xyz, .top, etc.).",
-    "link_apk_download": "Directly downloads an APK file to your phone.",
-    "link_brand_impersonation": "Impersonates a bank or trusted service.",
-    "upi_impersonation_handle": "UPI ID contains suspicious fraud words ('refund', 'support').",
-    "upi_pin_warning": "Warning: You never enter your PIN to receive money.",
-    "phone_personal_claiming_official": "Personal 10-digit mobile number claiming to be an official bank.",
-    "phone_foreign_origin": "Foreign phone number originating outside India."
+    "link_shortener": "Uses a link shortener (e.g., bit.ly, tinyurl) to hide the real destination website.",
+    "link_ip_address": "Uses a raw IP address instead of a verified registered domain.",
+    "link_risky_tld": "Uses a high-risk domain extension (.xyz, .top, .click, .tk, .vip).",
+    "link_apk_download": "Attempts to download an Android APK file directly outside the Google Play Store.",
+    "link_brand_impersonation": "Impersonates an Indian bank, UPI app, or government portal.",
+    "upi_impersonation_handle": "UPI ID contains suspicious social-engineering words ('refund', 'support', 'care', 'rbi').",
+    "upi_pin_warning": "Warning: You never enter your UPI PIN to receive money.",
+    "phone_personal_claiming_official": "Personal 10-digit mobile number claiming to be an official bank or utility desk.",
+    "phone_foreign_origin": "Foreign ISD phone number (e.g., +92, +44, +1) sending Indian bank/courier alerts."
   },
   "steps": {
     "electricity_disconnection": [
-      "Do not call the phone number given in the message.",
-      "Check your actual bill on your electricity provider's official app or portal.",
+      "Do not call the personal 10-digit mobile number given in the message.",
+      "Check your actual bill status only on your electricity board's official app or portal.",
       "Electricity departments never disconnect power at night via SMS."
     ],
     "fake_kyc": [
-      "Never click on links claiming to be from your bank.",
-      "Visit your nearest bank branch or use the official mobile banking app.",
-      "Banks never ask for passwords or OTP over SMS."
+      "Never click on SMS/WhatsApp links claiming your bank account or PAN will be blocked.",
+      "Visit your nearest bank branch or open the official banking app directly.",
+      "Banks never ask for passwords, PINs, or OTPs over SMS or call."
     ],
     "upi_collect": [
-      "Remember: You never enter your UPI PIN to receive money.",
-      "Decline any collect requests immediately on PhonePe or GPay.",
-      "Call 1930 immediately if money was deducted."
+      "Remember: You NEVER enter your UPI PIN or scan a QR code to receive money.",
+      "Open PhonePe, GPay, or Paytm and decline any pending collect request immediately.",
+      "If money was deducted, dial 1930 immediately to freeze the recipient account."
     ],
     "digital_arrest": [
-      "Digital arrest is completely fake. Police never arrest anyone over video calls.",
-      "Cut the call immediately.",
-      "Do not transfer money to any safe verification account."
+      "Digital arrest is 100% fake. Police, CBI, ED, and Courts never conduct arrests over Skype or WhatsApp video calls.",
+      "Disconnect the call immediately and block the number.",
+      "Never transfer money to any 'RBI safe verification account'."
+    ],
+    "apk_malware": [
+      "DO NOT install or open the .apk file. If already downloaded, delete it from your Downloads folder immediately.",
+      "If installed, turn on Airplane Mode right away, uninstall the unknown app, and change banking passwords from another device.",
+      "Call 1930 and freeze your bank accounts if any permissions were granted."
+    ],
+    "sim_block": [
+      "TRAI and DoT never call or message individuals threatening SIM disconnection.",
+      "Do not press 1 or share your Aadhaar/OTP with automated IVR callers.",
+      "Verify your SIM status only through your telecom operator's official app (MyJio, Airtel Thanks, Vi)."
+    ],
+    "courier_customs": [
+      "Legitimate couriers (India Post, BlueDart, FedEx) never demand customs fees via personal UPI or threaten arrest.",
+      "Do not stay on the call with fake 'Narcotics' or 'Customs' officers.",
+      "Track parcels only on the official courier website using your genuine tracking number."
     ],
     "job_task": [
-      "Legitimate companies never pay thousands daily just for liking videos.",
-      "Never pay any prepaid task investment or registration fee.",
-      "Exit and block the recruiter group immediately."
+      "Legitimate companies never pay thousands daily for liking YouTube videos or rating Google Maps.",
+      "Stop immediately—never pay any 'prepaid task', 'VIP upgrade', or 'withdrawal tax' deposit.",
+      "Exit and report the Telegram/WhatsApp recruiter group."
+    ],
+    "investment_fraud": [
+      "Ignore WhatsApp/Telegram groups promising guaranteed 200%-300% IPO or stock profits.",
+      "Verify if any advisor or app is SEBI-registered before investing a single rupee.",
+      "Never pay extra 'tax' or 'commission' to withdraw profits shown on a fake trading app."
+    ],
+    "remote_access": [
+      "Never install AnyDesk, TeamViewer, QuickSupport, or RustDesk on a caller's instruction.",
+      "If already installed, turn off mobile data/Wi-Fi immediately and uninstall the app.",
+      "Customer care never needs screen-sharing access to process a refund."
+    ],
+    "ai_impersonation": [
+      "Stop and call your relative, friend, or boss back on their saved old phone number to verify.",
+      "Do not transfer money to an unfamiliar UPI ID or bank account claimed to be a 'friend's account'.",
+      "Ask a personal verification question only the real person would know."
+    ],
+    "call_forwarding": [
+      "Never dial codes starting with *401#, *21#, or **21* sent by delivery agents or callers.",
+      "Dial ##002# immediately on your phone keypad to cancel all active call forwardings.",
+      "Check your bank SMS alerts for any unauthorized login attempts."
+    ],
+    "loan_app": [
+      "Never install instant loan apps shared via WhatsApp links or APK files.",
+      "Check whether the lender is an RBI-registered NBFC before applying.",
+      "If facing harassment, report immediately at cybercrime.gov.in and dial 1930."
     ],
     "lottery_prize": [
-      "You cannot win a lottery you never entered.",
-      "Never pay upfront processing fees or taxes.",
-      "Block the sender number immediately."
+      "You cannot win a lottery, KBC prize, or government grant you never entered.",
+      "Never pay upfront registration fees, GST, or clearance charges to claim a prize.",
+      "Block and report the sender number immediately."
     ],
     "default_safe": [
-      "No obvious scam signs found.",
-      "Always verify the sender before sharing any details."
+      "No obvious scam indicators were detected in this message.",
+      "Still verify the sender independently before sharing any OTP, PIN, or personal details."
     ]
   }
 }

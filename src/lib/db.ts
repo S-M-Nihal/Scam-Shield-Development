@@ -1,9 +1,10 @@
 import Dexie, { type Table } from 'dexie';
+import type { Verdict } from '../engine/score';
 
 export interface HistoryItem {
   id?: number;
   text: string;
-  verdict: 'Safe' | 'Suspicious' | 'Likely Scam';
+  verdict: Verdict;
   score: number;
   timestamp: Date;
 }

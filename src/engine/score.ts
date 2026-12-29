@@ -3,13 +3,36 @@ import { normalizeText } from './normalize';
 import { extractEntities, type ExtractedEntities } from './extract';
 import { analyzeLink } from './links';
 
+export type Verdict = 'Safe' | 'Suspicious' | 'Likely Scam' | 'Critical';
+
 export interface ScanResult {
   score: number;
-  verdict: 'Safe' | 'Suspicious' | 'Likely Scam';
+  verdict: Verdict;
   reasons: string[];
   matchedCategories: string[];
   entities: ExtractedEntities;
 }
+
+const CATEGORY_PRIORITY: Record<string, number> = {
+  apk_malware: 100,
+  digital_arrest: 99,
+  call_forwarding: 98,
+  upi_collect: 95,
+  remote_access: 92,
+  investment_fraud: 88,
+  courier_customs: 86,
+  job_task: 84,
+  electricity_disconnection: 82,
+  fake_kyc: 80,
+  sim_block: 78,
+  ai_impersonation: 76,
+  loan_app: 74,
+  lottery_prize: 72,
+  fake_scheme: 70,
+  suspicious_link: 60,
+  urgency_threat: 40,
+  default_safe: 0,
+};
 
 export function scoreMessage(rawText: string): ScanResult {
   if (!rawText || !rawText.trim()) {
@@ -27,31 +50,38 @@ export function scoreMessage(rawText: string): ScanResult {
 
   let remainingProbability = 1.0;
   let genuineDiscount = 0.0;
+  let hasCriticalOverride = false;
+
   const matchedReasons: string[] = [];
   const matchedCategories: string[] = [];
 
-  // 1. Text Pattern Matching
   for (const rule of rules) {
-    const isMatched = rule.patterns.some((pattern) =>
-      new RegExp(pattern, 'i').test(cleanText)
-    );
-
-    if (isMatched) {
-      if (rule.weight > 0) {
-        remainingProbability *= 1 - rule.weight;
-        if (!matchedReasons.includes(rule.reasonKey)) {
-          matchedReasons.push(rule.reasonKey);
-        }
-        if (!matchedCategories.includes(rule.category)) {
-          matchedCategories.push(rule.category);
-        }
-      } else {
-        genuineDiscount += Math.abs(rule.weight);
+    const isMatched = rule.patterns.some((pattern) => {
+      try {
+        return new RegExp(pattern, 'i').test(cleanText);
+      } catch {
+        return cleanText.includes(pattern.toLowerCase());
       }
+    });
+
+    if (!isMatched) continue;
+
+    if (rule.weight > 0) {
+      remainingProbability *= 1 - Math.min(rule.weight, 0.99);
+      if ((rule as { severity?: string }).severity === 'critical') {
+        hasCriticalOverride = true;
+      }
+      if (!matchedReasons.includes(rule.reasonKey)) {
+        matchedReasons.push(rule.reasonKey);
+      }
+      if (!matchedCategories.includes(rule.category)) {
+        matchedCategories.push(rule.category);
+      }
+    } else {
+      genuineDiscount += Math.abs(rule.weight);
     }
   }
 
-  // 2. Direct Link Analysis
   for (const url of entities.urls) {
     const linkCheck = analyzeLink(url);
     if (linkCheck.isSuspicious) {
@@ -65,16 +95,23 @@ export function scoreMessage(rawText: string): ScanResult {
     }
   }
 
-  // 3. Multi-Signal Phishing Combination Multiplier
   if (matchedCategories.length >= 2 && entities.urls.length > 0) {
-    remainingProbability *= 1 - 0.45;
+    remainingProbability *= 1 - 0.35;
   }
 
-  let finalScore = (1 - remainingProbability - genuineDiscount) * 100;
-  finalScore = Math.max(0, Math.min(100, Math.round(finalScore)));
+  // Cap trust discount and never let it erase critical/high-confidence scams
+  const cappedDiscount = hasCriticalOverride ? 0 : Math.min(genuineDiscount, 0.45);
+  const rawScore = (1 - remainingProbability) * 100 - cappedDiscount * 100;
+  const finalScore = Math.max(0, Math.min(100, Math.round(rawScore)));
 
-  let verdict: 'Safe' | 'Suspicious' | 'Likely Scam' = 'Safe';
-  if (finalScore >= 60) {
+  matchedCategories.sort(
+    (a, b) => (CATEGORY_PRIORITY[b] ?? 10) - (CATEGORY_PRIORITY[a] ?? 10)
+  );
+
+  let verdict: Verdict = 'Safe';
+  if (hasCriticalOverride && finalScore >= 75) {
+    verdict = 'Critical';
+  } else if (finalScore >= 60) {
     verdict = 'Likely Scam';
   } else if (finalScore >= 30) {
     verdict = 'Suspicious';

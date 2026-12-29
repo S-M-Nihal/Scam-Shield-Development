@@ -85,7 +85,7 @@ export const FamilyShareCard = ({ scamText, category, reasons }: FamilyShareCard
       <div className="flex gap-3">
         <button
           onClick={shareTextToWhatsApp}
-          className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl min-h-[48px] shadow-md transition-all"
+          className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-emerald-600 npm run devhover:bg-emerald-700 text-white font-black text-xs sm:text-sm rounded-xl min-h-[48px] shadow-md transition-all"
         >
           {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
           <span>Share to WhatsApp</span>
