@@ -9,7 +9,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: [
+        'favicon.ico',
+        'apple-touch-icon.png',
+        'mask-icon.svg',
+        'tesseract/**/*',
+      ],
       manifest: {
         name: 'Scam Shield India',
         short_name: 'ScamShield',
@@ -41,7 +46,11 @@ export default defineConfig({
         },
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],
+        // Include bundled Tesseract worker, WASM core, and compressed traineddata files
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,wasm,gz}'],
+        // Raise limit from 2 MiB default so WASM + .traineddata.gz are not skipped
+        maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+        navigateFallback: '/index.html',
       },
     }),
   ],

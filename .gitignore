@@ -28,3 +28,6 @@ backend/dist/
 backend/.env
 .env
 datasets/
+# Local evaluation datasets (never commit)
+datasets/
+data/eval_real_redacted.jsonl

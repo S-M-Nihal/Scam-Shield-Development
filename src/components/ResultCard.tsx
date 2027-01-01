@@ -24,10 +24,11 @@ import {
 import { speakText, stopSpeaking } from '../lib/tts';
 import type { Verdict } from '../engine/score';
 import type { ExtractedEntities } from '../engine/extract';
+import { normalizeVerdict, type StoredVerdict } from '../lib/db';
 
 export interface ResultCardProps {
   score: number;
-  verdict: Verdict;
+  verdict: StoredVerdict;
   reasons: string[];
   matchedCategories: string[];
   sourceText?: string;
@@ -129,14 +130,15 @@ export const ResultCard: React.FC<ResultCardProps> = ({
   const [copiedSummary, setCopiedSummary] = useState(false);
   const speechTimerRef = useRef<number | null>(null);
 
+  const resolvedVerdict: Verdict = normalizeVerdict(verdict);
   const primaryCategory = matchedCategories[0] || 'default_safe';
 
   const rawSteps = t(`steps.${primaryCategory}`, { returnObjects: true });
   const translatedSteps: string[] = Array.isArray(rawSteps)
     ? (rawSteps as string[])
     : [
-        t('steps.default_safe.0', 'No obvious scam signs found.'),
-        t('steps.default_safe.1', 'Always verify the sender before sharing any details.'),
+        t('steps.default_safe.0', 'No known red flags were found in this text.'),
+        t('steps.default_safe.1', 'Still verify with the sender through an official channel.'),
       ];
 
   useEffect(() => {
@@ -149,16 +151,20 @@ export const ResultCard: React.FC<ResultCardProps> = ({
   }, []);
 
   const config = {
-    Safe: {
+    'No known red flags': {
       cardBorder: 'border-emerald-500',
       headerBg: 'bg-emerald-50 text-emerald-950',
       badge: 'bg-emerald-600 text-white',
       gaugeColor: 'bg-emerald-500',
       icon: <ShieldCheck className="w-9 h-9 text-emerald-600 shrink-0" />,
-      label: t('verdict_safe'),
+      label: t('verdict_no_red_flags', 'No known red flags'),
       subtext: t(
-        'verdict_safe_sub',
-        'No common scam triggers or fraud patterns were found in this text.'
+        'verdict_no_red_flags_sub',
+        'No common scam triggers matched. Still verify with the sender through an official channel.'
+      ),
+      verifyNotice: t(
+        'verdict_verify_sender',
+        'Still verify with the sender through an official channel.'
       ),
     },
     Suspicious: {
@@ -172,6 +178,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         'verdict_suspicious_sub',
         'Contains suspicious phrasing, links, or requests. Verify independently before acting.'
       ),
+      verifyNotice: null,
     },
     'Likely Scam': {
       cardBorder: 'border-red-600',
@@ -184,6 +191,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         'verdict_scam_sub',
         'High-risk fraud signature detected. Do not click links, share OTP, or send funds.'
       ),
+      verifyNotice: null,
     },
     Critical: {
       cardBorder: 'border-rose-900',
@@ -196,8 +204,9 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         'verdict_critical_sub',
         'Malware APK, Digital Arrest, or call-forwarding trap detected. Disconnect and dial 1930.'
       ),
+      verifyNotice: null,
     },
-  }[verdict];
+  }[resolvedVerdict];
 
   const handleSpeech = () => {
     if (isSpeaking) {
@@ -214,6 +223,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
     const localizedSteps = translatedSteps.join('. ');
     const textToRead = [
       config.label,
+      config.verifyNotice,
       `${t('risk_score')} ${score}/100`,
       localizedReasons,
       `${t('next_steps')} ${localizedSteps}`,
@@ -235,9 +245,12 @@ export const ResultCard: React.FC<ResultCardProps> = ({
   const handleCopyAuditSummary = async () => {
     const summary = [
       `${t('app_title')} — ${config.label} (${score}/100)`,
+      config.verifyNotice ? `Note: ${config.verifyNotice}` : null,
       `${t('why_this_verdict')}: ${reasons.map((r) => t(r)).join(' | ') || 'None'}`,
       `${t('next_steps')}: ${translatedSteps.join(' | ')}`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     try {
       await navigator.clipboard.writeText(summary);
@@ -255,7 +268,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
     ...(entities?.amounts ?? []).map((v) => ({ kind: 'Amount', value: v, Icon: IndianRupee })),
   ];
 
-  const isHighSeverity = verdict === 'Critical' || verdict === 'Likely Scam';
+  const isHighSeverity = resolvedVerdict === 'Critical' || resolvedVerdict === 'Likely Scam';
 
   return (
     <section
@@ -284,6 +297,12 @@ export const ResultCard: React.FC<ResultCardProps> = ({
             <p className="text-sm font-semibold mt-1.5 max-w-xl leading-snug opacity-95">
               {config.subtext}
             </p>
+            {config.verifyNotice && (
+              <p className="text-xs font-bold mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 text-emerald-950 border border-emerald-200">
+                <Info className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>{config.verifyNotice}</span>
+              </p>
+            )}
           </div>
         </div>
 

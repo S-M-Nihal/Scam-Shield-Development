@@ -1,8 +1,24 @@
+export type DomainStatus =
+  | 'verified_bank_in'
+  | 'official_other'
+  | 'legacy_domain'
+  | 'spoof_or_unknown';
+
 export interface LinkAnalysis {
   url: string;
   isSuspicious: boolean;
   reasons: string[];
   riskScore: number;
+  domainStatus: DomainStatus;
+  hostname?: string | null;
+}
+
+export interface BankDomainCheck {
+  status: DomainStatus;
+  hostname: string | null;
+  protocol: 'https:' | 'http:' | 'other' | null;
+  isBankInSpoof: boolean;
+  reasonKey?: string;
 }
 
 const SHORTENERS = [
@@ -57,16 +73,36 @@ const TARGETED_BRANDS = [
   'rbi',
 ];
 
-const OFFICIAL_SUFFIXES = [
-  '.gov.in',
-  '.nic.in',
-  '.bank.sbi',
+// Exact allowlist for RBI/IDRBT-style .bank.in hosts.
+// Never use substring or unanchored endsWith checks here.
+const VERIFIED_BANK_IN_HOSTS = new Set<string>([
+  'sbi.bank.in',
+  'hdfcbank.bank.in',
+  'icicibank.bank.in',
+  'axisbank.bank.in',
+  'pnb.bank.in',
+  'bankofbaroda.bank.in',
+  'canarabank.bank.in',
+  'unionbankofindia.bank.in',
+  'kotak.bank.in',
+  'indusind.bank.in',
+]);
+
+// Legacy bank domains kept separate so they are not silently treated as .bank.in.
+const LEGACY_BANK_HOSTS = new Set<string>([
+  'bank.sbi',
   'onlinesbi.com',
+  'onlinesbi.sbi',
   'sbi.co.in',
   'hdfcbank.com',
   'icicibank.com',
   'axisbank.com',
   'kotakbank.com',
+]);
+
+const OFFICIAL_SUFFIXES = [
+  '.gov.in',
+  '.nic.in',
   'npci.org.in',
   'indiapost.gov.in',
   'epfindia.gov.in',
@@ -75,27 +111,107 @@ const OFFICIAL_SUFFIXES = [
   'cybercrime.gov.in',
 ];
 
-function isOfficialDomain(hostname: string): boolean {
-  return OFFICIAL_SUFFIXES.some(
-    (suffix) => hostname === suffix.replace(/^\./, '') || hostname.endsWith(suffix)
-  );
+function normalizeHostname(rawHost: string): string {
+  return rawHost.toLowerCase().replace(/\.$/, '');
+}
+
+function normalizeUrlCandidate(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
+}
+
+export function classifyBankUrl(rawUrl: string): BankDomainCheck {
+  try {
+    const parsed = new URL(normalizeUrlCandidate(rawUrl));
+    const hostname = normalizeHostname(parsed.hostname);
+    const protocol: BankDomainCheck['protocol'] =
+      parsed.protocol === 'https:'
+        ? 'https:'
+        : parsed.protocol === 'http:'
+        ? 'http:'
+        : 'other';
+
+    if (VERIFIED_BANK_IN_HOSTS.has(hostname)) {
+      return {
+        status: 'verified_bank_in',
+        hostname,
+        protocol,
+        isBankInSpoof: false,
+        reasonKey: protocol !== 'https:' ? 'reasons.link_non_https_bank' : undefined,
+      };
+    }
+
+    if (LEGACY_BANK_HOSTS.has(hostname)) {
+      return {
+        status: 'legacy_domain',
+        hostname,
+        protocol,
+        isBankInSpoof: false,
+        reasonKey: protocol !== 'https:' ? 'reasons.suspicious_link' : undefined,
+      };
+    }
+
+    const isOfficialOther = OFFICIAL_SUFFIXES.some(
+      (suffix) => hostname === suffix.replace(/^\./, '') || hostname.endsWith(suffix)
+    );
+
+    if (isOfficialOther) {
+      return {
+        status: 'official_other',
+        hostname,
+        protocol,
+        isBankInSpoof: false,
+      };
+    }
+
+    const isBankInSpoof = hostname.includes('bank.in');
+    return {
+      status: 'spoof_or_unknown',
+      hostname,
+      protocol,
+      isBankInSpoof,
+      reasonKey: isBankInSpoof ? 'reasons.link_bank_domain_spoof' : undefined,
+    };
+  } catch {
+    return {
+      status: 'spoof_or_unknown',
+      hostname: null,
+      protocol: null,
+      isBankInSpoof: false,
+      reasonKey: 'reasons.invalid_url',
+    };
+  }
 }
 
 export function analyzeLink(rawUrl: string): LinkAnalysis {
-  let normalized = rawUrl.trim();
-  if (!/^https?:\/\//i.test(normalized)) {
-    normalized = `http://${normalized}`;
-  }
+  const normalized = normalizeUrlCandidate(rawUrl);
+  const bankCheck = classifyBankUrl(rawUrl);
 
   const reasons: string[] = [];
   let riskScore = 0;
 
   try {
     const parsed = new URL(normalized);
-    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, '');
+    const hostname = bankCheck.hostname ?? normalizeHostname(parsed.hostname);
     const pathname = parsed.pathname.toLowerCase();
     const labels = hostname.split('.');
-    const official = isOfficialDomain(hostname);
+
+    const isBankInExact = bankCheck.status === 'verified_bank_in';
+    const isLegacyBank = bankCheck.status === 'legacy_domain';
+    const official = isBankInExact || isLegacyBank || bankCheck.status === 'official_other';
+
+    if (isBankInExact && bankCheck.protocol !== 'https:') {
+      reasons.push('reasons.link_non_https_bank');
+      riskScore += 55;
+    } else if (isLegacyBank && bankCheck.protocol !== 'https:') {
+      reasons.push('reasons.suspicious_link');
+      riskScore += 45;
+    }
+
+    if (bankCheck.isBankInSpoof) {
+      reasons.push('reasons.link_bank_domain_spoof');
+      riskScore += 75;
+    }
 
     if (SHORTENERS.some((s) => hostname === s || hostname.endsWith(`.${s}`))) {
       reasons.push('reasons.link_shortener');
@@ -145,15 +261,26 @@ export function analyzeLink(rawUrl: string): LinkAnalysis {
       reasons.push('reasons.suspicious_link');
       riskScore += 35;
     }
+
+    return {
+      url: rawUrl,
+      isSuspicious: riskScore >= 30,
+      reasons,
+      riskScore: Math.min(100, riskScore),
+      domainStatus: bankCheck.status,
+      hostname,
+    };
   } catch {
     reasons.push('reasons.invalid_url');
     riskScore += 25;
-  }
 
-  return {
-    url: rawUrl,
-    isSuspicious: riskScore >= 30,
-    reasons,
-    riskScore: Math.min(100, riskScore),
-  };
+    return {
+      url: rawUrl,
+      isSuspicious: riskScore >= 30,
+      reasons,
+      riskScore: Math.min(100, riskScore),
+      domainStatus: 'spoof_or_unknown',
+      hostname: null,
+    };
+  }
 }

@@ -7,7 +7,7 @@ import { analyzePhone } from '../../src/engine/phone';
 describe('Edge Cases & Entity Checkers Suite', () => {
   it('handles empty input cleanly without crashing', () => {
     const res = scoreMessage('');
-    expect(res.verdict).toBe('Safe');
+    expect(res.verdict).toBe('No known red flags');
     expect(res.score).toBe(0);
   });
 

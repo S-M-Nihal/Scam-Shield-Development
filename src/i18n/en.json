@@ -20,6 +20,9 @@
   "input_placeholder": "Paste SMS, WhatsApp message, call transcript, or notice here...",
   "check_btn": "Check Scam Risk",
   "btn_voice": "Voice",
+  "voice_privacy_notice": "Voice input may send audio to your browser or OS speech service.",
+  "voice_unsupported": "Voice recognition is not supported in this browser. Try Google Chrome on Android or Desktop (speech audio is processed by your browser's speech service).",
+  "voice_local_badge": "On-device speech",
   "btn_listening": "Listening...",
   "btn_ocr": "OCR",
   "btn_scanning": "Scanning...",
@@ -65,6 +68,8 @@
   "verdict_suspicious": "Caution / Verify Sender",
   "verdict_scam": "High Risk Scam",
   "verdict_critical": "CRITICAL THREAT (Malware / Arrest Fraud)",
+  "verdict_no_red_flags": "No known red flags",
+  "verdict_verify_sender": "Still verify with the sender through an official channel.",
   "risk_score": "Risk Score",
   "reasons": {
     "electricity_threat": "Threatens electricity or utility disconnection at night to create panic.",

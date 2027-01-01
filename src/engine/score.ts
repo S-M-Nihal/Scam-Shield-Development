@@ -3,7 +3,7 @@ import { normalizeText } from './normalize';
 import { extractEntities, type ExtractedEntities } from './extract';
 import { analyzeLink } from './links';
 
-export type Verdict = 'Safe' | 'Suspicious' | 'Likely Scam' | 'Critical';
+export type Verdict = 'No known red flags' | 'Suspicious' | 'Likely Scam' | 'Critical';
 
 export interface ScanResult {
   score: number;
@@ -38,7 +38,7 @@ export function scoreMessage(rawText: string): ScanResult {
   if (!rawText || !rawText.trim()) {
     return {
       score: 0,
-      verdict: 'Safe',
+      verdict: 'No known red flags',
       reasons: [],
       matchedCategories: ['default_safe'],
       entities: { urls: [], phones: [], upis: [], amounts: [] },
@@ -108,7 +108,7 @@ export function scoreMessage(rawText: string): ScanResult {
     (a, b) => (CATEGORY_PRIORITY[b] ?? 10) - (CATEGORY_PRIORITY[a] ?? 10)
   );
 
-  let verdict: Verdict = 'Safe';
+  let verdict: Verdict = 'No known red flags';
   if (hasCriticalOverride && finalScore >= 75) {
     verdict = 'Critical';
   } else if (finalScore >= 60) {
